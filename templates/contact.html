@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Help - GATEMATE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white;
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 40px;
+            background: rgba(0,0,0,0.7);
+        }
+
+        .navbar a {
+            color: white;
+            margin-left: 20px;
+            text-decoration: none;
+        }
+
+        /* Content */
+        .content {
+            padding: 50px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        /* Cards */
+        .card {
+            background: #1e293b;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 12px;
+        }
+
+        /* Workflow */
+        .steps {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .step {
+            flex: 1;
+            min-width: 200px;
+            background: #111827;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        /* Quick Help */
+        .quick-help button {
+            margin: 10px;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            background: #2438FF;
+            color: white;
+            cursor: pointer;
+        }
+
+        .quick-help button:hover {
+            background: #1b2ed8;
+        }
+
+        /* FAQ */
+        .faq-item {
+            margin: 10px 0;
+        }
+
+        /* Form */
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: none;
+        }
+
+        button.submit-btn {
+            background: #22c55e;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+<div class="navbar">
+    <h2>GATEMATE</h2>
+    <div>
+        <a href="{{ url_for('about') }}">About</a>
+    </div>
+</div>
+
+<div class="content">
+
+    <h1>Help & Support</h1>
+
+    <!-- SYSTEM WORKFLOW -->
+    <div class="card">
+        <h2>How GATEMATE Works</h2>
+        <div class="steps">
+            <div class="step">Student submits request</div>
+            <div class="step">Coordinator reviews</div>
+            <div class="step">HOD approves</div>
+            <div class="step">Permission granted</div>
+        </div>
+    </div>
+
+    <!-- QUICK HELP -->
+    <div class="card quick-help">
+        <h2>Quick Help</h2>
+        <button onclick="autoFill('Login issue')">Login Issue</button>
+        <button onclick="autoFill('OTP not received')">OTP Problem</button>
+        <button onclick="autoFill('Request pending')">Request Pending</button>
+        <button onclick="autoFill('Wrong status')">Wrong Status</button>
+    </div>
+
+    <!-- FAQ -->
+    <div class="card">
+        <h2>FAQs</h2>
+
+        <div class="faq-item">
+            <strong>Q: Why is my request pending?</strong><br>
+            A: It is waiting for coordinator or HOD approval.
+        </div>
+
+        <div class="faq-item">
+            <strong>Q: OTP not received?</strong><br>
+            A: Please check your network or try again.
+        </div>
+
+        <div class="faq-item">
+            <strong>Q: Can I cancel my request?</strong><br>
+            A: Yes, before approval by coordinator.
+        </div>
+    </div>
+
+    <!-- ISSUE FORM -->
+    <div class="card">
+        <h2>Raise an Issue</h2>
+
+        <form>
+            <input type="text" placeholder="Your Name" required>
+
+            <select>
+                <option>Student</option>
+                <option>Coordinator</option>
+                <option>HOD</option>
+            </select>
+
+            <input type="text" id="issue" placeholder="Issue Type">
+
+            <textarea placeholder="Describe your problem"></textarea>
+
+            <button class="submit-btn">Submit Issue</button>
+        </form>
+    </div>
+
+</div>
+
+<script>
+function autoFill(issue) {
+    document.getElementById("issue").value = issue;
+}
+</script>
+
+</body>
+</html>

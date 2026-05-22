@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Coordinator Dashboard</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body {
+  background: #f5f6fa;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.sidebar {
+  height: 100vh;
+  width: 220px;
+  position: fixed;
+  background: #1e293b;
+  color: white;
+  padding: 20px;
+}
+
+.sidebar h4 {
+  font-weight: 600;
+  margin-bottom: 30px;
+}
+
+.sidebar a {
+  display: block;
+  color: #cbd5e1;
+  padding: 10px;
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.sidebar a:hover {
+  background: #334155;
+  color: white;
+}
+
+.main {
+  margin-left: 240px;
+  padding: 20px;
+}
+
+.card-box {
+  border-radius: 12px;
+  padding: 15px;
+  background: white;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.table thead {
+  background: #f1f5f9;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #dbeafe;
+  color: #1e40af;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  margin-right: 8px;
+}
+
+.student-cell {
+  display: flex;
+  align-items: center;
+}
+
+.btn-sm {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <h4>GATEMATE</h4>
+  <a href="#">Dashboard</a>
+  <a href="#">Requests</a>
+  <a href="/logout">Logout</a>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+  <h4 class="mb-4">Coordinator Dashboard</h4>
+
+  <!-- Stats -->
+  <div class="row mb-4">
+    <div class="col-md-4">
+      <div class="card-box">
+        <p>Pending Requests</p>
+        <h3>{{ pending_requests|length }}</h3>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card-box">
+        <p>Total Requests</p>
+        <h3>{{ history_requests|length }}</h3>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card-box">
+        <p>Approved</p>
+        <h3>
+          {{ history_requests | selectattr(5, 'equalto', 'Approved') | list | length }}
+        </h3>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================== PENDING REQUESTS ================== -->
+  <div class="card-box mb-4">
+    <h5 class="mb-3">Pending Requests</h5>
+
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Reason</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Sentiment</th>
+          <th>AI Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for r in pending_requests %}
+        <tr>
+          <td>
+            <div class="student-cell">
+              <div class="avatar">{{ r[1][:2].upper() }}</div>
+              {{ r[1] }}
+            </div>
+          </td>
+
+          <td><span class="badge bg-warning text-dark">{{ r[2] }}</span></td>
+          <td>{{ r[3] }}</td>
+          <td>{{ r[4] }}</td>
+
+          <!-- SENTIMENT -->
+          <td>
+            {% if r[5] == "Negative" %}
+              <span class="badge bg-danger">😠 Negative</span>
+            {% elif r[5] == "Positive" %}
+              <span class="badge bg-success">😊 Positive</span>
+            {% else %}
+              <span class="badge bg-secondary">😐 Neutral</span>
+            {% endif %}
+          </td>
+
+          <!-- AI STATUS -->
+          <td>
+            {% if r[6] == "High Risk" %}
+              <span class="badge bg-danger">🚨 High Risk</span>
+            {% elif r[6] == "Suspicious" %}
+              <span class="badge bg-warning">⚠ Suspicious</span>
+            {% else %}
+              <span class="badge bg-success">✔ Normal</span>
+            {% endif %}
+          </td>
+
+          <td>
+            <a class="btn btn-success btn-sm" href="/approve_by_coordinator/{{ r[0] }}">Approve</a>
+            <a class="btn btn-danger btn-sm" href="/reject_by_coordinator/{{ r[0] }}">Reject</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center">No pending requests</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ================== HISTORY ================== -->
+  <div class="card-box">
+    <h5 class="mb-3">All Requests History</h5>
+
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Reason</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Status</th>
+          <th>Coordinator Status</th>
+          <th>Sentiment</th>
+          <th>AI Status</th>
+          <th>Created At</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for r in history_requests %}
+        <tr>
+          <td>
+            <div class="student-cell">
+              <div class="avatar">{{ r[1][:2].upper() }}</div>
+              {{ r[1] }}
+            </div>
+          </td>
+
+          <td>{{ r[2] }}</td>
+          <td>{{ r[3] }}</td>
+          <td>{{ r[4] }}</td>
+
+          <!-- STATUS -->
+          <td>
+            <span class="badge 
+              {% if r[5]=='Approved' %}bg-success
+              {% elif r[5]=='Rejected' %}bg-danger
+              {% else %}bg-warning text-dark{% endif %}">
+              {{ r[5] }}
+            </span>
+          </td>
+
+          <td>{{ r[6] }}</td>
+
+          <!-- SENTIMENT -->
+          <td>
+            {% if r[8] == "Negative" %}
+              <span class="badge bg-danger">😠 Negative</span>
+            {% elif r[8] == "Positive" %}
+              <span class="badge bg-success">😊 Positive</span>
+            {% else %}
+              <span class="badge bg-secondary">😐 Neutral</span>
+            {% endif %}
+          </td>
+
+          <!-- AI STATUS -->
+          <td>
+            {% if r[9] == "High Risk" %}
+              <span class="badge bg-danger">🚨 High Risk</span>
+            {% elif r[9] == "Suspicious" %}
+              <span class="badge bg-warning">⚠ Suspicious</span>
+            {% else %}
+              <span class="badge bg-success">✔ Normal</span>
+            {% endif %}
+          </td>
+
+          <td>{{ r[7] }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="text-center">No history available</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+</body>
+</html>
